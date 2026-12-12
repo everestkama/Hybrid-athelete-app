@@ -1,0 +1,26 @@
+
+{
+  "id": "./",
+  "name": "Hybrid Athlete Performance",
+  "short_name": "Hybrid Athlete",
+  "description": "Your personal hybrid athlete training, running, nutrition and performance application.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101713",
+  "theme_color": "#16372f",
+  "categories": [
+    "health",
+    "fitness",
+    "sports"
+  ],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
