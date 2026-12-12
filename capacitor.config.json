@@ -1,0 +1,13 @@
+
+{
+  "appId": "com.hybridathlete.performance",
+  "appName": "Hybrid Athlete",
+  "webDir": "www",
+  "backgroundColor": "#101713",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "backgroundColor": "#101713"
+    }
+  }
+}
