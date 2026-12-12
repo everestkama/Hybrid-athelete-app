@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101713">
+<title>Hybrid Athlete</title>
+<style>
+:root{--bg:#101713;--panel:#1b2821;--green:#a7e6bc;--muted:#9aafa1;--white:#f4f7f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{padding:25px 20px;background:#16372f}
+header small{color:var(--green)}
+header h1{margin:9px 0;font-size:28px}
+header p{color:#c1d2c7}
+main{padding:15px 15px 95px}
+.card{background:var(--panel);border-radius:16px;padding:17px;margin-bottom:14px}
+h2{font-size:19px}
+p{line-height:1.5}
+.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{background:#26372d;border-radius:10px;padding:12px 5px;text-align:center}
+.metric strong{display:block;color:var(--green);font-size:21px}
+.metric span{font-size:10px;color:var(--muted)}
+button{border:0;border-radius:9px;padding:12px;background:var(--green);color:#12251a;font-weight:bold}
+input,select{width:100%;padding:12px;margin:8px 0;background:#26372d;color:white;border:1px solid #52675a;border-radius:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#1b2821;display:flex;justify-content:space-around;padding:9px 2px}
+nav button{background:none;color:#b9c9bd;font-size:10px;padding:9px 4px}
+nav button.active{color:var(--green)}
+.page{display:none}
+.page.active{display:block}
+.exercise{padding:12px 0;border-bottom:1px solid #34483a}
+a{color:var(--green)}
+.progress{height:9px;background:#34483a;border-radius:9px;overflow:hidden}
+.progress div{height:100%;background:var(--green)}
+</style>
+</head>
+<body>
+
+<header>
+<small>PERSONAL PERFORMANCE SYSTEM</small>
+<h1>HYBRID ATHLETE</h1>
+<p>Strength. Endurance. Discipline.</p>
+</header>
+
+<main>
+<section id="home" class="page active">
+<div class="card">
+<p class="muted">YOUR PERFORMANCE DASHBOARD</p>
+<h2>Build your best version.</h2>
+<p class="muted">Your 12-week hybrid athlete journey.</p>
+<div class="grid">
+<div class="metric"><strong>12</strong><span>WEEKS</span></div>
+<div class="metric"><strong>85kg</strong><span>START WEIGHT</span></div>
+<div class="metric"><strong>5:30</strong><span>AM TRAINING</span></div>
+</div>
+</div>
+<div class="card">
+<h2>Workout progress</h2>
+<p id="completed" class="muted">0 workouts completed</p>
+<div class="progress"><div id="bar" style="width:0%"></div></div>
+</div>
+<div class="card">
+<h2>Everyday warm-up</h2>
+<div id="warmup"></div>
+<button onclick="warmupDone()">Complete warm-up</button>
+</div>
+<div class="card">
+<h2>Your mission</h2>
+<p>Build a lean, muscular, strong and athletic physique while improving running endurance and overall performance.</p>
+</div>
+</section>
+
+<section id="training" class="page">
+<div class="card">
+<h2>12-week training</h2>
+<select id="week" onchange="showTraining()"></select>
+<p class="muted">Start around RPE 6 (four repetitions in reserve). Progress gradually with good technique.</p>
+</div>
+<div id="sessions"></div>
+</section>
+
+<section id="running" class="page">
+<div class="card">
+<h2>Running progression</h2>
+<p class="muted">Three sessions weekly. Keep easy running conversational.</p>
+<div id="runningPlan"></div>
+</div>
+<div class="card">
+<h2>Record a run</h2>
+<label>Distance in km</label>
+<input id="distance" type="number" step="0.1" placeholder="3">
+<label>Time in minutes</label>
+<input id="time" type="number" placeholder="20">
+<button onclick="saveRun()">Save run</button>
+<div id="runs"></div>
+</div>
+</section>
+
+<section id="nutrition" class="page">
+<div class="card">
+<h2>Nutrition targets</h2>
+<div class="grid">
+<div class="metric"><strong>160g</strong><span>PROTEIN</span></div>
+<div class="metric"><strong>70g</strong><span>FAT</span></div>
+<div class="metric"><strong>Flexible</strong><span>CARBS</span></div>
+</div>
+<p class="muted">Starting targets. Adjust calories according to weight trend, recovery and training performance.</p>
+</div>
+<div class="card">
+<h2>Seven-day meal plan</h2>
+<select id="mealday" onchange="showMeals()"></select>
+<div id="meals"></div>
+</div>
+</section>
+
+<section id="videos" class="page">
+<div class="card">
+<h2>Exercise video library</h2>
+<div id="videoList"></div>
+</div>
+</section>
+
+<section id="progress" class="page">
+<div class="card">
+<h2>Weight tracker</h2>
+<input id="weight" type="number" step="0.1" placeholder="Current weight in kg">
+<button onclick="saveWeight()">Save weight</button>
+<div id="weights"></div>
+</div>
+<div class="card">
+<h2>Completed workouts</h2>
+<div id="history"></div>
+</div>
+<div class="card">
+<h2>Backup your data</h2>
+<button onclick="backup()">Export backup</button>
+</div>
+</section>
+</main>
+
+<nav>
+<button class="active" onclick="go('home',this)">HOME</button>
+<button onclick="go('training',this)">TRAIN</button>
+<button onclick="go('running',this)">RUN</button>
+<button onclick="go('nutrition',this)">FOOD</button>
+<button onclick="go('videos',this)">VIDEOS</button>
+<button onclick="go('progress',this)">PROGRESS</button>
+</nav>
+
+<script>
+const KEY="hybridAthleteV1";
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||{}}
+catch(e){data={}}
+data.completed=data.completed||[];
+data.runs=data.runs||[];
+data.weights=data.weights||[];
+data.warmups=data.warmups||[];
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(data));
+}
+
+const warm=[
+"3 minutes easy walking or cycling",
+"Cat-cow: 8 repetitions",
+"Thoracic rotations: 8 each side",
+"Bodyweight squats: 12 repetitions",
+"Glute bridges: 12 repetitions",
+"Ankle mobility: 10 each side",
+"Gentle band external rotations only if pain-free"
+];
+
+document.getElementById("warmup").innerHTML=
+warm.map(x=>"<p class='muted'>• "+x+"</p>").join("");
+
+const training=[
+["Full-body strength","Goblet squat 3×10","Romanian deadlift 3×10","Chest-supported row 3×12","Neutral-grip dumbbell press 2×10 if pain-free","Easy cycling 10 minutes"],
+["Aerobic endurance","Easy treadmill run 20–25 minutes","Dead bug 3×10","Side plank 3×20 seconds"],
+["Lower-body strength","Trap-bar deadlift 3×5","Step-ups 3×8 each","Hip thrust 3×10","Calf raises 3×15"],
+["Upper-body athletic","Chest-supported row 3×10","Neutral-grip pulldown 3×10","Cable external rotation if comfortable","Light landmine press only if pain-free"],
+["Running intervals","5 minutes easy warm-up","6×1 minute controlled faster running with 2 minutes easy recovery","5 minutes cool-down"],
+["Hybrid conditioning","Bike 15 minutes","Farmer carry 3×30m","Sled push 4×15m","Mobility"],
+["Recovery","Walking 20–30 minutes","Gentle mobility","Rest"]
+];
+
+const phases=[
+"Foundation","Foundation","Foundation",
+"Build","Build","Build",
+"Progression","Progression","Progression",
+"Performance","Performance","Consolidation"
+];
+
+const distances=[
+"2 km easy","2 km easy","2.5 km easy",
+"2.5 km easy","3 km easy","3 km easy",
+"3 km easy + 4 relaxed strides","3.5 km easy","3.5 km easy",
+"4 km easy","4 km easy","3 km recovery"
+];
+
+const meals=[
+["Oats, Greek yoghurt and berries","Chicken rice bowl","Banana and whey","Salmon, potatoes and vegetables"],
+["Eggs and wholegrain toast","Tuna quinoa salad","Greek yoghurt and fruit","Chicken stir-fry"],
+["Protein oats and banana","Turkey wrap","Whey and nuts","White fish, rice and vegetables"],
+["Egg omelette and toast","Chicken burrito bowl","Greek yoghurt","Tofu vegetable curry"],
+["Greek yoghurt, oats and fruit","Tuna potato salad","Banana and whey","Chicken wholegrain pasta"],
+["Eggs and avocado toast","Turkey rice bowl","Fruit and yoghurt","Salmon and sweet potato"],
+["Protein pancakes","Chicken quinoa bowl","Whey and banana","Lentil curry with eggs"]
+];
+
+function go(id,btn){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+render();
+}
+
+function showTraining(){
+let w=Number(document.getElementById("week").value);
+document.getElementById("sessions").innerHTML=
+training.map((d,i)=>`
+<div class="card">
+<h3>Day ${i+1}: ${d[0]}</h3>
+${d.slice(1).map(x=>`<div class="exercise">${x}</div>`).join("")}
+<p class="muted">${phases[w]} phase · Starting effort RPE 6–7</p>
+<button onclick="complete(${w},${i})">Complete session</button>
+</div>`).join("");
+}
+
+function complete(w,d){
+let id="Week "+(w+1)+" Day "+(d+1);
+if(!data.completed.includes(id))data.completed.push(id);
+save();render();alert("Workout saved!");
+}
+
+function warmupDone(){
+let today=new Date().toISOString().slice(0,10);
+if(!data.warmups.includes(today))data.warmups.push(today);
+save();alert("Warm-up recorded!");
+}
+
+document.getElementById("runningPlan").innerHTML=
+distances.map((x,i)=>`<p><b>Week ${i+1}:</b> ${x}</p>`).join("");
+
+function saveRun(){
+let d=Number(document.getElementById("distance").value);
+let t=Number(document.getElementById("time").value);
+if(d<=0||t<=0)return alert("Enter valid distance and time.");
+data.runs.push({date:new Date().toLocaleDateString(),distance:d,time:t});
+save();render();
+}
+
+function showMeals(){
+let day=Number(document.getElementById("mealday").value);
+let names=["Breakfast","Lunch","Snack","Dinner"];
+document.getElementById("meals").innerHTML=
+meals[day].map((x,i)=>`<p><b>${names[i]}</b><br>${x}</p>`).join("");
+}
+
+function saveWeight(){
+let w=Number(document.getElementById("weight").value);
+if(w<=0)return alert("Enter valid weight.");
+data.weights.push({date:new Date().toLocaleDateString(),weight:w});
+save();render();
+}
+
+const videos=[
+["Goblet squat","goblet squat tutorial"],
+["Romanian deadlift","romanian deadlift tutorial"],
+["Chest-supported row","chest supported row tutorial"],
+["Neutral grip pulldown","neutral grip lat pulldown"],
+["Step-up","step up exercise tutorial"],
+["Hip thrust","hip thrust tutorial"],
+["Dead bug","dead bug core exercise"],
+["Running technique","beginner running technique"]
+];
+
+document.getElementById("videoList").innerHTML=
+videos.map(x=>`<div class="exercise"><b>${x[0]}</b><p><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[1])}">Watch demonstration ↗</a></p></div>`).join("");
+
+function backup(){
+let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+a.href=url;a.download="hybrid-athlete-backup.json";
+a.click();URL.revokeObjectURL(url);
+}
+
+function render(){
+document.getElementById("completed").textContent=data.completed.length+" workouts completed";
+document.getElementById("bar").style.width=Math.min(100,data.completed.length/84*100)+"%";
+document.getElementById("history").innerHTML=data.completed.map(x=>"<p>"+x+" ✓</p>").join("")||"No workouts recorded.";
+document.getElementById("runs").innerHTML=data.runs.map(x=>`<p>${x.date}: ${x.distance} km · ${x.time} min</p>`).join("");
+document.getElementById("weights").innerHTML=data.weights.map(x=>`<p>${x.date}: ${x.weight} kg</p>`).join("");
+}
+
+for(let i=0;i<12;i++){
+document.getElementById("week").add(new Option("Week "+(i+1)+" — "+phases[i],i));
+}
+for(let i=0;i<7;i++){
+document.getElementById("mealday").add(new Option("Day "+(i+1),i));
+}
+showTraining();
+showMeals();
+render();
+</script>
+</body>
+</html>
