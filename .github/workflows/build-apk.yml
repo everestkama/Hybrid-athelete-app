@@ -3,9 +3,15 @@ name: Build Hybrid Athlete APK
 
 on:
   workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Build Hybrid Athlete Android APK"
+        required: true
+        default: "yes"
 
 permissions:
   contents: read
+  
 
 jobs:
   build:
