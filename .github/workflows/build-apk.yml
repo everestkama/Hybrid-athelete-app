@@ -1,33 +1,27 @@
 
-name: Build Hybrid Athlete APK
+name: Hybrid Athlete APK Builder
 
 on:
   workflow_dispatch:
-    inputs:
-      confirm:
-        description: "Build Hybrid Athlete Android APK"
-        required: true
-        default: "yes"
 
 permissions:
   contents: read
-  
 
 jobs:
   build:
-    name: Build Android Application
+    name: Build Hybrid Athlete
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,23 +30,21 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Verify application files
+      - name: Verify application
         run: |
           test -f www/index.html
           test -f www/icon.svg
           test -f www/manifest.webmanifest
           test -f www/sw.js
-          test -f package.json
-          test -f capacitor.config.json
-          echo "All application files found."
+          echo "Application files verified"
 
       - name: Add Android platform
         run: npx cap add android
 
-      - name: Synchronise application
+      - name: Synchronise Android
         run: npx cap sync android
 
-      - name: Build APK
+      - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
@@ -61,8 +53,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: hybrid-athlete-apk
+          name: Hybrid-Athlete-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-          
